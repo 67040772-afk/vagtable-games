@@ -1,0 +1,6 @@
+{
+  "name": "The Gemini Word Challenge (GWC)",
+  "description": "An interactive 10-round English fill-in-the-blank vocabulary game with bilingual definitions, progressive letter hints, scoring, and dynamically generated word illustrations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

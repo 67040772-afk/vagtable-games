@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #F7F8FA;
+  --color-surface: #FFFFFF;
+  --color-recessed: #EEF1F5;
+  --color-hairline: #DCE2EA;
+  --color-ink: #111827;
+  --color-ink-muted: #526072;
+  --color-accent: #1E40AF;
+  --color-accent-hover: #1D4ED8;
+  --color-correct: #15803D;
+  --color-wrong: #B91C1C;
+  --color-hint: #B45309;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+}
+
+@keyframes gwc-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes gwc-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gwc-tile-pop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.65;
+  }
+  60% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-gwc-shake {
+  animation: gwc-shake 280ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-gwc-reveal {
+  animation: gwc-reveal 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-gwc-tile-pop {
+  animation: gwc-tile-pop 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gwc-shake,
+  .animate-gwc-reveal,
+  .animate-gwc-tile-pop {
+    animation: none !important;
+  }
+}

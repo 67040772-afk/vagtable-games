@@ -1,0 +1,1630 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Mini Pocket Farm — เกมปลูกผักจำลอง</title>
+    <meta
+      name="description"
+      content="เกมปลูกผักจำลองแนว Cozy เล่นสบายๆ ปลูก รดน้ำ รอโต และเก็บเกี่ยวขายผักบนแปลงดิน 3x3 พร้อมบันทึกความคืบหน้าอัตโนมัติ"
+    />
+    <meta property="og:title" content="Mini Pocket Farm — เกมปลูกผักจำลอง" />
+    <meta
+      property="og:description"
+      content="เกมปลูกผักจำลองแนว Cozy เล่นสบายๆ ปลูก รดน้ำ รอโต และเก็บเกี่ยวขายผักบนแปลงดิน 3x3"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-top: #e6f4e1;
+        --bg-bottom: #f6f9ed;
+        --surface: #fffdf8;
+        --surface-soft: #f3f7ee;
+        --border-soft: #d5e4cc;
+        --ink: #2f3b2f;
+        --ink-muted: #5d6e5c;
+        --accent-green: #4e9a62;
+        --accent-green-dark: #3b7c4d;
+        --accent-water: #2c88b8;
+        --accent-water-bg: #e7f5fc;
+        --gold: #c98617;
+        --gold-bg: #fff6df;
+        --gold-border: #efd28c;
+        --wood-outer: #c79a6f;
+        --wood-inner: #e7d1b5;
+        --wood-shadow: #a57a52;
+        --soil-empty: #cfa985;
+        --soil-empty-edge: #b78d67;
+        --soil-dry: #c29168;
+        --soil-dry-edge: #a6764f;
+        --soil-wet: #865a3c;
+        --soil-wet-edge: #6b462d;
+        --soil-ready: #739957;
+        --soil-ready-edge: #56793e;
+        --danger: #c04a44;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        font-family: "Noto Sans Thai", "Fredoka", system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.72), transparent 42%),
+          radial-gradient(circle at 88% 85%, rgba(214, 236, 200, 0.65), transparent 45%),
+          linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      }
+
+      body {
+        display: flex;
+        justify-content: center;
+        padding: 14px 12px 24px;
+      }
+
+      .app-shell {
+        width: 100%;
+        max-width: 520px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      /* ---------- Header ---------- */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 20px;
+        background: var(--surface);
+        border: 2px solid var(--border-soft);
+        box-shadow: 0 6px 18px rgba(72, 102, 68, 0.08);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        background: #e9f5e3;
+        border: 1.5px solid #cfe3c4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        flex-shrink: 0;
+        user-select: none;
+      }
+
+      .brand-text {
+        min-width: 0;
+      }
+
+      .brand-title {
+        margin: 0;
+        font-family: "Fredoka", "Noto Sans Thai", sans-serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.15;
+        color: #2f5b3a;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .brand-subtitle {
+        margin: 2px 0 0;
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        white-space: nowrap;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        border: 1.5px solid var(--border-soft);
+        background: var(--surface-soft);
+        color: var(--ink);
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+      }
+
+      .icon-btn:hover {
+        background: #e6f0de;
+        border-color: #b7d2aa;
+      }
+
+      .icon-btn:active {
+        transform: scale(0.93);
+      }
+
+      .icon-btn:focus-visible,
+      .plot:focus-visible,
+      .seed-btn:focus-visible,
+      .pill-btn:focus-visible {
+        outline: 3px solid rgba(78, 154, 98, 0.45);
+        outline-offset: 2px;
+      }
+
+      /* ---------- Stats Strip ---------- */
+      .stats-strip {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr 1fr;
+        gap: 10px;
+      }
+
+      .stat-card {
+        background: var(--surface);
+        border: 2px solid var(--border-soft);
+        border-radius: 16px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        box-shadow: 0 4px 12px rgba(72, 102, 68, 0.06);
+      }
+
+      .stat-card.coin-card {
+        background: var(--gold-bg);
+        border-color: var(--gold-border);
+      }
+
+      .stat-label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        white-space: nowrap;
+      }
+
+      .stat-value {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-family: "Fredoka", "Noto Sans Thai", sans-serif;
+        font-size: 1.32rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+        color: var(--ink);
+      }
+
+      .stat-card.coin-card .stat-value {
+        color: #8f5c08;
+      }
+
+      .coin-shake {
+        animation: gentleShake 320ms ease;
+      }
+
+      .coin-bump {
+        animation: coinBump 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* ---------- Farm Guide Hint ---------- */
+      .guide-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 14px;
+        border-radius: 14px;
+        background: rgba(255, 253, 248, 0.85);
+        border: 1.5px solid var(--border-soft);
+        font-size: 0.82rem;
+        color: var(--ink-muted);
+      }
+
+      .guide-steps {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+        line-height: 1.35;
+      }
+
+      .guide-steps strong {
+        color: #2f5b3a;
+        font-weight: 600;
+      }
+
+      .guide-sep {
+        color: #9cb296;
+        font-weight: 700;
+      }
+
+      /* ---------- Garden Frame & 3x3 Grid ---------- */
+      .garden-frame {
+        position: relative;
+        padding: 14px;
+        border-radius: 26px;
+        background: linear-gradient(180deg, #f0dfc8 0%, var(--wood-inner) 100%);
+        border: 3px solid var(--wood-outer);
+        box-shadow:
+          0 10px 0 var(--wood-shadow),
+          0 18px 34px rgba(96, 70, 44, 0.16),
+          inset 0 2px 0 rgba(255, 255, 255, 0.65);
+        margin-bottom: 6px;
+      }
+
+      .garden-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .plot {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        border-radius: 18px;
+        border: 2.5px solid var(--soil-empty-edge);
+        background:
+          repeating-linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.08) 0px,
+            rgba(255, 255, 255, 0.08) 4px,
+            transparent 4px,
+            transparent 12px
+          ),
+          linear-gradient(180deg, #d7b493 0%, var(--soil-empty) 100%);
+        box-shadow:
+          inset 0 -5px 0 rgba(133, 94, 62, 0.22),
+          0 3px 6px rgba(96, 70, 44, 0.12);
+        padding: 8px 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        cursor: pointer;
+        user-select: none;
+        overflow: visible;
+        transition:
+          transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+          background 240ms ease,
+          border-color 240ms ease,
+          box-shadow 240ms ease;
+      }
+
+      .plot:hover {
+        transform: translateY(-2px);
+      }
+
+      .plot:active {
+        transform: scale(0.95);
+      }
+
+      .plot.state-empty {
+        border-style: dashed;
+      }
+
+      .plot.state-empty:hover {
+        background:
+          repeating-linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.14) 0px,
+            rgba(255, 255, 255, 0.14) 4px,
+            transparent 4px,
+            transparent 12px
+          ),
+          linear-gradient(180deg, #dcbe9f 0%, #d4b18e 100%);
+      }
+
+      .plot.state-dry {
+        border-color: var(--soil-dry-edge);
+        background:
+          repeating-linear-gradient(
+            180deg,
+            rgba(255, 240, 214, 0.14) 0px,
+            rgba(255, 240, 214, 0.14) 4px,
+            transparent 4px,
+            transparent 12px
+          ),
+          linear-gradient(180deg, #cca078 0%, var(--soil-dry) 100%);
+        box-shadow:
+          inset 0 -5px 0 rgba(124, 80, 48, 0.28),
+          0 0 0 2px rgba(44, 136, 184, 0.18);
+      }
+
+      .plot.state-growing {
+        border-color: var(--soil-wet-edge);
+        background:
+          repeating-linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.06) 0px,
+            rgba(255, 255, 255, 0.06) 4px,
+            transparent 4px,
+            transparent 12px
+          ),
+          linear-gradient(180deg, #996a48 0%, var(--soil-wet) 100%);
+        box-shadow:
+          inset 0 -5px 0 rgba(62, 38, 22, 0.34),
+          0 3px 8px rgba(72, 48, 28, 0.18);
+      }
+
+      .plot.state-ready {
+        border-color: #6b9e49;
+        background:
+          radial-gradient(circle at 50% 35%, rgba(255, 248, 198, 0.55), transparent 65%),
+          linear-gradient(180deg, #94c36d 0%, var(--soil-ready) 100%);
+        box-shadow:
+          inset 0 -5px 0 rgba(62, 92, 42, 0.32),
+          0 0 0 3px rgba(255, 232, 133, 0.72),
+          0 6px 14px rgba(74, 114, 48, 0.22);
+      }
+
+      .plot-emoji {
+        font-size: clamp(2.1rem, 8.8vw, 2.95rem);
+        line-height: 1;
+        display: inline-block;
+        transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+        filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.16));
+      }
+
+      .plot.state-empty .plot-emoji {
+        font-size: 1.55rem;
+        color: #7d5c3e;
+        opacity: 0.72;
+        filter: none;
+        font-family: "Fredoka", sans-serif;
+        font-weight: 700;
+      }
+
+      .plot.state-ready .plot-emoji {
+        animation: harvestFloat 1.9s ease-in-out infinite;
+      }
+
+      .plot.just-planted .plot-emoji,
+      .plot.just-watered .plot-emoji {
+        animation: plantPop 300ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .plot-badge {
+        font-size: 0.72rem;
+        font-weight: 700;
+        line-height: 1.15;
+        padding: 2px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+        max-width: 96%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .plot.state-empty .plot-badge {
+        color: #6b4e34;
+        background: rgba(255, 248, 238, 0.65);
+        font-weight: 600;
+      }
+
+      .plot.state-dry .plot-badge {
+        color: #165e84;
+        background: var(--accent-water-bg);
+        border: 1px solid #9fd2eb;
+        animation: waterPulse 1.6s ease-in-out infinite;
+      }
+
+      .plot.state-growing .plot-badge {
+        color: #fff8eb;
+        background: rgba(42, 26, 16, 0.56);
+        font-family: "Fredoka", "Noto Sans Thai", sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .plot.state-ready .plot-badge {
+        color: #2f5b20;
+        background: #fff9db;
+        border: 1px solid #eed073;
+      }
+
+      .plot-progress {
+        width: 78%;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.28);
+        overflow: hidden;
+        margin-top: 1px;
+      }
+
+      .plot-progress-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #99e28a 0%, #f4dc6c 100%);
+        transition: width 260ms linear;
+      }
+
+      .plot.state-dry .plot-progress {
+        background: rgba(255, 255, 255, 0.42);
+      }
+
+      .plot.state-dry .plot-progress-fill {
+        background: linear-gradient(90deg, #74bce0 0%, #96d1ec 100%);
+      }
+
+      /* Floating +50 coin popup & particle bursts */
+      .float-popup {
+        position: absolute;
+        left: 50%;
+        top: 38%;
+        transform: translate(-50%, -50%);
+        font-family: "Fredoka", "Noto Sans Thai", sans-serif;
+        font-size: 1.18rem;
+        font-weight: 700;
+        color: #7c4d00;
+        background: #fff8d6;
+        border: 2px solid #f0cb67;
+        border-radius: 999px;
+        padding: 3px 10px;
+        white-space: nowrap;
+        pointer-events: none;
+        z-index: 20;
+        box-shadow: 0 5px 14px rgba(135, 92, 16, 0.22);
+        animation: popupRise 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      .water-ripple {
+        position: absolute;
+        inset: 14%;
+        border-radius: 50%;
+        border: 3px solid rgba(134, 212, 248, 0.9);
+        pointer-events: none;
+        z-index: 12;
+        animation: rippleOut 520ms ease-out forwards;
+      }
+
+      .particle {
+        position: absolute;
+        left: 50%;
+        top: 48%;
+        font-size: 1rem;
+        pointer-events: none;
+        z-index: 18;
+        animation: particleBurst 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      /* ---------- Seed Shop ---------- */
+      .shop-panel {
+        background: var(--surface);
+        border: 2px solid var(--border-soft);
+        border-radius: 22px;
+        padding: 14px;
+        box-shadow: 0 8px 22px rgba(72, 102, 68, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .shop-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 2px;
+      }
+
+      .shop-title {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #2f5b3a;
+      }
+
+      .shop-hint {
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+      }
+
+      .seed-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px;
+      }
+
+      .seed-btn {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 11px 6px 10px;
+        border-radius: 16px;
+        border: 2px solid var(--border-soft);
+        background: var(--surface-soft);
+        color: var(--ink);
+        cursor: pointer;
+        text-align: center;
+        transition:
+          transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 160ms ease,
+          background-color 160ms ease,
+          box-shadow 160ms ease;
+      }
+
+      .seed-btn:hover {
+        background: #edf5e6;
+        border-color: #a9caa0;
+        transform: translateY(-1px);
+      }
+
+      .seed-btn:active {
+        transform: scale(0.96);
+      }
+
+      .seed-btn.selected {
+        background: #e9f6e4;
+        border-color: var(--accent-green);
+        box-shadow: 0 0 0 3px rgba(78, 154, 98, 0.2);
+      }
+
+      .seed-btn.unaffordable {
+        opacity: 0.65;
+      }
+
+      .seed-emoji {
+        font-size: 2rem;
+        line-height: 1.05;
+        filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.08));
+      }
+
+      .seed-name {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.15;
+      }
+
+      .seed-time {
+        font-size: 0.7rem;
+        color: var(--ink-muted);
+        white-space: nowrap;
+      }
+
+      .seed-prices {
+        margin-top: 2px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        width: 100%;
+        font-size: 0.72rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .seed-buy {
+        font-weight: 700;
+        color: #9e6508;
+      }
+
+      .seed-sell {
+        color: #367346;
+        font-weight: 600;
+      }
+
+      /* ---------- Toast & Rescue / Confirm bars ---------- */
+      .status-row {
+        min-height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .toast {
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: #2f4331;
+        color: #fffdf8;
+        font-size: 0.82rem;
+        font-weight: 500;
+        text-align: center;
+        box-shadow: 0 6px 14px rgba(47, 67, 49, 0.18);
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 200ms ease, transform 200ms ease;
+        pointer-events: none;
+      }
+
+      .toast.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .toast.warn {
+        background: #a64a2d;
+      }
+
+      .toast.water {
+        background: #1f6f98;
+      }
+
+      .rescue-bar,
+      .confirm-bar {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: var(--gold-bg);
+        border: 1.5px solid var(--gold-border);
+        font-size: 0.82rem;
+        color: #704908;
+      }
+
+      .rescue-bar.open,
+      .confirm-bar.open {
+        display: flex;
+      }
+
+      .confirm-bar {
+        background: #fff2f0;
+        border-color: #eab7b2;
+        color: #822b26;
+      }
+
+      .confirm-actions {
+        display: flex;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .pill-btn {
+        border: none;
+        border-radius: 999px;
+        padding: 6px 13px;
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: transform 120ms ease, opacity 120ms ease;
+      }
+
+      .pill-btn:active {
+        transform: scale(0.95);
+      }
+
+      .pill-btn.primary {
+        background: var(--accent-green);
+        color: #fff;
+      }
+
+      .pill-btn.gold {
+        background: #d9911a;
+        color: #fff;
+      }
+
+      .pill-btn.danger {
+        background: var(--danger);
+        color: #fff;
+      }
+
+      .pill-btn.soft {
+        background: #ffffff;
+        color: var(--ink);
+        border: 1px solid #d7d7d7;
+      }
+
+      /* ---------- Footer ---------- */
+      .footer-note {
+        text-align: center;
+        font-size: 0.73rem;
+        color: var(--ink-muted);
+        line-height: 1.5;
+        padding: 2px 6px 0;
+      }
+
+      /* ---------- Animations ---------- */
+      @keyframes harvestFloat {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        50% {
+          transform: translateY(-5px) scale(1.06);
+        }
+      }
+
+      @keyframes plantPop {
+        0% {
+          transform: scale(0.5);
+        }
+        65% {
+          transform: scale(1.18);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes waterPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      @keyframes popupRise {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -18%) scale(0.75);
+        }
+        20% {
+          opacity: 1;
+          transform: translate(-50%, -56%) scale(1.08);
+        }
+        80% {
+          opacity: 1;
+          transform: translate(-50%, -125%) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -150%) scale(0.96);
+        }
+      }
+
+      @keyframes rippleOut {
+        0% {
+          opacity: 0.9;
+          transform: scale(0.25);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.25);
+        }
+      }
+
+      @keyframes particleBurst {
+        0% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(0.8);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15);
+        }
+      }
+
+      @keyframes gentleShake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-5px);
+        }
+        50% {
+          transform: translateX(5px);
+        }
+        75% {
+          transform: translateX(-3px);
+        }
+      }
+
+      @keyframes coinBump {
+        0% {
+          transform: scale(1);
+        }
+        45% {
+          transform: scale(1.14);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      @media (max-width: 390px) {
+        body {
+          padding: 10px 8px 20px;
+        }
+        .garden-frame {
+          padding: 10px;
+        }
+        .garden-grid {
+          gap: 8px;
+        }
+        .plot-badge {
+          font-size: 0.66rem;
+          padding: 2px 6px;
+        }
+        .seed-btn {
+          padding: 9px 4px 8px;
+        }
+        .seed-name {
+          font-size: 0.8rem;
+        }
+        .stat-value {
+          font-size: 1.15rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">🏡</div>
+          <div class="brand-text">
+            <h1 class="brand-title">Mini Pocket Farm</h1>
+            <p class="brand-subtitle">ปลูกผักสบายๆ บันทึกอัตโนมัติ</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button
+            type="button"
+            id="soundToggleBtn"
+            class="icon-btn"
+            aria-label="ปิดหรือเปิดเสียงเอฟเฟกต์"
+            title="เสียงเอฟเฟกต์"
+          >
+            🔊
+          </button>
+          <button
+            type="button"
+            id="resetOpenBtn"
+            class="icon-btn"
+            aria-label="เริ่มฟาร์มใหม่"
+            title="เริ่มฟาร์มใหม่"
+          >
+            🔄
+          </button>
+        </div>
+      </header>
+
+      <section class="stats-strip" aria-label="สถานะฟาร์ม">
+        <div class="stat-card coin-card" id="coinCard">
+          <span class="stat-label">เงินคงเหลือ</span>
+          <span class="stat-value"><span aria-hidden="true">💰</span><span id="coinCount">60</span></span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">เก็บเกี่ยวแล้ว</span>
+          <span class="stat-value"><span aria-hidden="true">🧺</span><span id="harvestCount">0</span></span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">รายได้สะสม</span>
+          <span class="stat-value"><span aria-hidden="true">✨</span><span id="earnedCount">0</span></span>
+        </div>
+      </section>
+
+      <div class="guide-banner" aria-label="วิธีเล่นย่อ">
+        <div class="guide-steps">
+          <strong>วิธีเล่น:</strong>
+          <span>เลือกเมล็ด</span>
+          <span class="guide-sep">→</span>
+          <span>แตะปลูก</span>
+          <span class="guide-sep">→</span>
+          <span>แตะรดน้ำ 💧</span>
+          <span class="guide-sep">→</span>
+          <span>รอโตและเก็บเกี่ยว</span>
+        </div>
+      </div>
+
+      <div id="confirmBar" class="confirm-bar" role="alertdialog" aria-label="ยืนยันเริ่มฟาร์มใหม่">
+        <span>ต้องการล้างฟาร์มและเริ่มใหม่ด้วย 60 เหรียญไหม?</span>
+        <div class="confirm-actions">
+          <button type="button" id="resetCancelBtn" class="pill-btn soft">ยกเลิก</button>
+          <button type="button" id="resetConfirmBtn" class="pill-btn danger">เริ่มใหม่</button>
+        </div>
+      </div>
+
+      <div id="rescueBar" class="rescue-bar" role="status">
+        <span>เหรียญไม่พอซื้อเมล็ด รับทุนช่วยเริ่มต้นเพิ่มได้นะ!</span>
+        <button type="button" id="rescueBtn" class="pill-btn gold">รับ +20 💰</button>
+      </div>
+
+      <section class="garden-frame" aria-label="แปลงผักขนาด 3x3">
+        <div class="garden-grid" id="gardenGrid"></div>
+      </section>
+
+      <section class="shop-panel" aria-label="ร้านค้าเมล็ดพันธุ์">
+        <div class="shop-header">
+          <h2 class="shop-title">ร้านค้าเมล็ดพันธุ์</h2>
+          <span class="shop-hint" id="selectedSeedLabel">เลือก: ผักบุ้ง</span>
+        </div>
+        <div class="seed-grid" id="seedGrid"></div>
+      </section>
+
+      <div class="status-row" aria-live="polite">
+        <div class="toast" id="toast"></div>
+      </div>
+
+      <footer class="footer-note">
+        ความคืบหน้าจะถูกบันทึกไว้ในเครื่องอัตโนมัติ (LocalStorage) · ปิดเว็บแล้วกลับมาเล่นต่อได้ทันที
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        const STORAGE_KEY = "mini_pocket_farm_save_v1";
+        const INITIAL_COINS = 60;
+        const GRID_SIZE = 9;
+        const TICK_MS = 200;
+
+        /**
+         * Vegetable catalog balancing growth speed and profit margin.
+         * Pumpkin requires one cozy mid-growth re-watering pause at 50%.
+         */
+        const CROPS = {
+          morning_glory: {
+            id: "morning_glory",
+            name: "ผักบุ้ง",
+            emoji: "🥬",
+            sproutEmoji: "🌱",
+            midEmoji: "🌿",
+            seedEmoji: "🫘",
+            buyPrice: 10,
+            sellPrice: 18,
+            growSeconds: 6,
+            thirstAtProgress: null,
+            note: "โตไว · กำไร +8",
+          },
+          carrot: {
+            id: "carrot",
+            name: "แครอท",
+            emoji: "🥕",
+            sproutEmoji: "🌱",
+            midEmoji: "🌿",
+            seedEmoji: "🫘",
+            buyPrice: 25,
+            sellPrice: 48,
+            growSeconds: 14,
+            thirstAtProgress: null,
+            note: "โตกลาง · กำไร +23",
+          },
+          pumpkin: {
+            id: "pumpkin",
+            name: "ฟักทอง",
+            emoji: "🎃",
+            sproutEmoji: "🌱",
+            midEmoji: "🌿",
+            seedEmoji: "🫘",
+            buyPrice: 50,
+            sellPrice: 105,
+            growSeconds: 26,
+            thirstAtProgress: 0.5,
+            note: "โตช้า · กำไร +55",
+          },
+        };
+
+        const CROP_ORDER = ["morning_glory", "carrot", "pumpkin"];
+
+        function createEmptyPlot() {
+          return {
+            cropId: null,
+            status: "empty", // "empty" | "needs_water" | "growing" | "ready"
+            elapsedMs: 0,
+            thirstTriggered: false,
+          };
+        }
+
+        function createDefaultState() {
+          return {
+            coins: INITIAL_COINS,
+            harvested: 0,
+            totalEarned: 0,
+            selectedSeed: "morning_glory",
+            soundEnabled: true,
+            plots: Array.from({ length: GRID_SIZE }, createEmptyPlot),
+            lastSavedAt: Date.now(),
+          };
+        }
+
+        function loadState() {
+          try {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (!raw) return createDefaultState();
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object") return createDefaultState();
+
+            const state = createDefaultState();
+            state.coins = Number.isFinite(parsed.coins) && parsed.coins >= 0 ? Math.floor(parsed.coins) : INITIAL_COINS;
+            state.harvested = Number.isFinite(parsed.harvested) && parsed.harvested >= 0 ? Math.floor(parsed.harvested) : 0;
+            state.totalEarned = Number.isFinite(parsed.totalEarned) && parsed.totalEarned >= 0 ? Math.floor(parsed.totalEarned) : 0;
+            state.selectedSeed = CROPS[parsed.selectedSeed] ? parsed.selectedSeed : "morning_glory";
+            state.soundEnabled = typeof parsed.soundEnabled === "boolean" ? parsed.soundEnabled : true;
+
+            if (Array.isArray(parsed.plots) && parsed.plots.length === GRID_SIZE) {
+              state.plots = parsed.plots.map((p) => {
+                if (!p || !CROPS[p.cropId]) return createEmptyPlot();
+                const allowed = ["empty", "needs_water", "growing", "ready"];
+                const status = allowed.includes(p.status) ? p.status : "empty";
+                return {
+                  cropId: p.cropId,
+                  status: status,
+                  elapsedMs: Number.isFinite(p.elapsedMs) && p.elapsedMs >= 0 ? p.elapsedMs : 0,
+                  thirstTriggered: Boolean(p.thirstTriggered),
+                };
+              });
+            }
+
+            // Advance watered growing plots based on real time passed while tab was closed
+            const lastAt = Number.isFinite(parsed.lastSavedAt) ? parsed.lastSavedAt : Date.now();
+            const offlineDelta = Math.max(0, Math.min(Date.now() - lastAt, 1000 * 60 * 60 * 24));
+            state.lastSavedAt = Date.now();
+            advanceGrowth(state, offlineDelta);
+            return state;
+          } catch (_err) {
+            return createDefaultState();
+          }
+        }
+
+        function saveState(state) {
+          state.lastSavedAt = Date.now();
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (_err) {
+            // Ignore private-browsing quota limits
+          }
+        }
+
+        function advanceGrowth(state, deltaMs) {
+          if (deltaMs <= 0) return false;
+          let changed = false;
+
+          for (let i = 0; i < state.plots.length; i++) {
+            const plot = state.plots[i];
+            if (plot.status !== "growing" || !plot.cropId) continue;
+            const crop = CROPS[plot.cropId];
+            if (!crop) continue;
+
+            const totalMs = crop.growSeconds * 1000;
+            plot.elapsedMs = Math.min(totalMs, plot.elapsedMs + deltaMs);
+            changed = true;
+
+            if (
+              crop.thirstAtProgress !== null &&
+              !plot.thirstTriggered &&
+              plot.elapsedMs >= totalMs * crop.thirstAtProgress &&
+              plot.elapsedMs < totalMs
+            ) {
+              plot.elapsedMs = totalMs * crop.thirstAtProgress;
+              plot.thirstTriggered = true;
+              plot.status = "needs_water";
+              continue;
+            }
+
+            if (plot.elapsedMs >= totalMs) {
+              plot.elapsedMs = totalMs;
+              plot.status = "ready";
+            }
+          }
+
+          return changed;
+        }
+
+        /* ---------- Web Audio Cozy Sound FX ---------- */
+        let audioCtx = null;
+
+        function ensureAudio() {
+          if (!state.soundEnabled) return null;
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        }
+
+        function playTone(freq, duration, type, volume, delay, endFreq) {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime + (delay || 0);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume || 0.08, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        function sfxPlant() {
+          playTone(230, 0.09, "triangle", 0.09, 0, 150);
+          playTone(340, 0.08, "sine", 0.05, 0.04, 420);
+        }
+
+        function sfxWater() {
+          playTone(460, 0.09, "sine", 0.06, 0, 720);
+          playTone(580, 0.1, "sine", 0.05, 0.055, 860);
+        }
+
+        function sfxHarvest() {
+          playTone(523.25, 0.13, "sine", 0.08, 0);
+          playTone(659.25, 0.14, "sine", 0.08, 0.06);
+          playTone(783.99, 0.24, "sine", 0.09, 0.12);
+        }
+
+        function sfxSelect() {
+          playTone(410, 0.055, "triangle", 0.045, 0, 480);
+        }
+
+        function sfxError() {
+          playTone(220, 0.11, "triangle", 0.065, 0, 170);
+        }
+
+        /* ---------- DOM References ---------- */
+        const coinCardEl = document.getElementById("coinCard");
+        const coinCountEl = document.getElementById("coinCount");
+        const harvestCountEl = document.getElementById("harvestCount");
+        const earnedCountEl = document.getElementById("earnedCount");
+        const gardenGridEl = document.getElementById("gardenGrid");
+        const seedGridEl = document.getElementById("seedGrid");
+        const selectedSeedLabelEl = document.getElementById("selectedSeedLabel");
+        const soundToggleBtn = document.getElementById("soundToggleBtn");
+        const resetOpenBtn = document.getElementById("resetOpenBtn");
+        const confirmBarEl = document.getElementById("confirmBar");
+        const resetCancelBtn = document.getElementById("resetCancelBtn");
+        const resetConfirmBtn = document.getElementById("resetConfirmBtn");
+        const rescueBarEl = document.getElementById("rescueBar");
+        const rescueBtn = document.getElementById("rescueBtn");
+        const toastEl = document.getElementById("toast");
+
+        const plotElements = [];
+        const seedElements = {};
+        let toastTimer = null;
+        let lastSaveCounter = 0;
+
+        const state = loadState();
+
+        function showToast(message, variant) {
+          toastEl.textContent = message;
+          toastEl.className = "toast visible" + (variant ? " " + variant : "");
+          if (toastTimer) window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(function () {
+            toastEl.classList.remove("visible");
+          }, 2100);
+        }
+
+        function formatSeconds(ms) {
+          const sec = Math.max(1, Math.ceil(ms / 1000));
+          if (sec < 60) return sec + " วิ";
+          const m = Math.floor(sec / 60);
+          const s = sec % 60;
+          return m + ":" + String(s).padStart(2, "0");
+        }
+
+        function animateClass(el, className, durationMs) {
+          el.classList.remove(className);
+          void el.offsetWidth;
+          el.classList.add(className);
+          window.setTimeout(function () {
+            el.classList.remove(className);
+          }, durationMs);
+        }
+
+        function spawnFloatingPopup(plotEl, text) {
+          const popup = document.createElement("div");
+          popup.className = "float-popup";
+          popup.textContent = text;
+          plotEl.appendChild(popup);
+          window.setTimeout(function () {
+            popup.remove();
+          }, 1050);
+        }
+
+        function spawnWaterRipple(plotEl) {
+          const ripple = document.createElement("div");
+          ripple.className = "water-ripple";
+          plotEl.appendChild(ripple);
+          window.setTimeout(function () {
+            ripple.remove();
+          }, 560);
+
+          const drops = ["💧", "✨"];
+          for (let i = 0; i < 4; i++) {
+            const p = document.createElement("span");
+            p.className = "particle";
+            p.textContent = drops[i % drops.length];
+            const angle = (Math.PI * 2 * i) / 4 + Math.PI / 4;
+            p.style.setProperty("--dx", Math.round(Math.cos(angle) * 34) + "px");
+            p.style.setProperty("--dy", Math.round(Math.sin(angle) * 28 - 10) + "px");
+            plotEl.appendChild(p);
+            window.setTimeout(function () {
+              p.remove();
+            }, 680);
+          }
+        }
+
+        function spawnHarvestBurst(plotEl, cropEmoji) {
+          const icons = ["✨", "🌟", cropEmoji, "🍃"];
+          for (let i = 0; i < 6; i++) {
+            const p = document.createElement("span");
+            p.className = "particle";
+            p.textContent = icons[i % icons.length];
+            const angle = (Math.PI * 2 * i) / 6;
+            const dist = 34 + (i % 2) * 14;
+            p.style.setProperty("--dx", Math.round(Math.cos(angle) * dist) + "px");
+            p.style.setProperty("--dy", Math.round(Math.sin(angle) * dist - 14) + "px");
+            plotEl.appendChild(p);
+            window.setTimeout(function () {
+              p.remove();
+            }, 700);
+          }
+        }
+
+        function getPlotStageEmoji(plot, crop) {
+          if (plot.status === "ready") return crop.emoji;
+          if (plot.status === "needs_water") {
+            return plot.thirstTriggered ? crop.midEmoji : crop.seedEmoji;
+          }
+          const progress = plot.elapsedMs / (crop.growSeconds * 1000);
+          if (progress < 0.48) return crop.sproutEmoji;
+          return crop.midEmoji;
+        }
+
+        /* ---------- Build Static DOM ---------- */
+        function initGardenDOM() {
+          gardenGridEl.innerHTML = "";
+          for (let i = 0; i < GRID_SIZE; i++) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "plot state-empty";
+            btn.dataset.index = String(i);
+
+            const emoji = document.createElement("span");
+            emoji.className = "plot-emoji";
+            emoji.setAttribute("aria-hidden", "true");
+
+            const badge = document.createElement("span");
+            badge.className = "plot-badge";
+
+            const progress = document.createElement("div");
+            progress.className = "plot-progress";
+            const fill = document.createElement("div");
+            fill.className = "plot-progress-fill";
+            progress.appendChild(fill);
+
+            btn.appendChild(emoji);
+            btn.appendChild(badge);
+            btn.appendChild(progress);
+            btn.addEventListener("click", function () {
+              handlePlotTap(i);
+            });
+
+            gardenGridEl.appendChild(btn);
+            plotElements.push({ btn: btn, emoji: emoji, badge: badge, progress: progress, fill: fill });
+          }
+        }
+
+        function initShopDOM() {
+          seedGridEl.innerHTML = "";
+          for (let i = 0; i < CROP_ORDER.length; i++) {
+            const id = CROP_ORDER[i];
+            const crop = CROPS[id];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "seed-btn";
+            btn.dataset.seed = id;
+            btn.innerHTML =
+              '<span class="seed-emoji" aria-hidden="true">' + crop.emoji + "</span>" +
+              '<span class="seed-name">' + crop.name + "</span>" +
+              '<span class="seed-time">' + crop.growSeconds + " วิ · กำไร +" + (crop.sellPrice - crop.buyPrice) + "</span>" +
+              '<div class="seed-prices">' +
+              '<span class="seed-buy">ซื้อ ' + crop.buyPrice + " 💰</span>" +
+              '<span class="seed-sell">ขาย ' + crop.sellPrice + "</span>" +
+              "</div>";
+
+            btn.addEventListener("click", function () {
+              state.selectedSeed = id;
+              sfxSelect();
+              saveState(state);
+              renderShop();
+              showToast("เลือกเมล็ด" + crop.name + " (" + crop.buyPrice + " เหรียญ)");
+            });
+
+            seedGridEl.appendChild(btn);
+            seedElements[id] = btn;
+          }
+        }
+
+        /* ---------- Render Functions ---------- */
+        function renderStats() {
+          coinCountEl.textContent = String(state.coins);
+          harvestCountEl.textContent = String(state.harvested);
+          earnedCountEl.textContent = String(state.totalEarned);
+          soundToggleBtn.textContent = state.soundEnabled ? "🔊" : "🔇";
+
+          const allEmpty = state.plots.every(function (p) {
+            return p.status === "empty";
+          });
+          rescueBarEl.classList.toggle("open", allEmpty && state.coins < 10);
+        }
+
+        function renderShop() {
+          const activeCrop = CROPS[state.selectedSeed];
+          selectedSeedLabelEl.textContent = "เลือก: " + activeCrop.name;
+
+          for (let i = 0; i < CROP_ORDER.length; i++) {
+            const id = CROP_ORDER[i];
+            const crop = CROPS[id];
+            const el = seedElements[id];
+            el.classList.toggle("selected", state.selectedSeed === id);
+            el.classList.toggle("unaffordable", state.coins < crop.buyPrice);
+            el.setAttribute("aria-pressed", state.selectedSeed === id ? "true" : "false");
+          }
+        }
+
+        function renderPlot(index) {
+          const plot = state.plots[index];
+          const refs = plotElements[index];
+          const crop = plot.cropId ? CROPS[plot.cropId] : null;
+
+          refs.btn.classList.remove("state-empty", "state-dry", "state-growing", "state-ready");
+
+          if (plot.status === "empty" || !crop) {
+            refs.btn.classList.add("state-empty");
+            refs.emoji.textContent = "+";
+            refs.badge.textContent = "ปลูก";
+            refs.progress.style.visibility = "hidden";
+            refs.fill.style.width = "0%";
+            refs.btn.setAttribute("aria-label", "แปลงที่ " + (index + 1) + " ว่าง แตะเพื่อปลูก");
+            return;
+          }
+
+          const totalMs = crop.growSeconds * 1000;
+          const pct = Math.max(0, Math.min(100, (plot.elapsedMs / totalMs) * 100));
+          const remainingMs = Math.max(0, totalMs - plot.elapsedMs);
+
+          if (plot.status === "needs_water") {
+            refs.btn.classList.add("state-dry");
+            refs.emoji.textContent = getPlotStageEmoji(plot, crop);
+            refs.badge.textContent = "💧 รดน้ำ!";
+            refs.progress.style.visibility = plot.thirstTriggered ? "visible" : "hidden";
+            refs.fill.style.width = pct.toFixed(1) + "%";
+            refs.btn.setAttribute(
+              "aria-label",
+              "แปลงที่ " + (index + 1) + " " + crop.name + " ดินแห้ง แตะเพื่อรดน้ำ"
+            );
+            return;
+          }
+
+          if (plot.status === "growing") {
+            refs.btn.classList.add("state-growing");
+            refs.emoji.textContent = getPlotStageEmoji(plot, crop);
+            refs.badge.textContent = formatSeconds(remainingMs);
+            refs.progress.style.visibility = "visible";
+            refs.fill.style.width = pct.toFixed(1) + "%";
+            refs.btn.setAttribute(
+              "aria-label",
+              "แปลงที่ " + (index + 1) + " " + crop.name + " กำลังโต เหลือ " + formatSeconds(remainingMs)
+            );
+            return;
+          }
+
+          refs.btn.classList.add("state-ready");
+          refs.emoji.textContent = crop.emoji;
+          refs.badge.textContent = "+" + crop.sellPrice + " 💰";
+          refs.progress.style.visibility = "hidden";
+          refs.fill.style.width = "100%";
+          refs.btn.setAttribute(
+            "aria-label",
+            "แปลงที่ " + (index + 1) + " " + crop.name + " โตเต็มที่ แตะเพื่อเก็บเกี่ยวขายได้ " + crop.sellPrice + " เหรียญ"
+          );
+        }
+
+        function renderAllPlots() {
+          for (let i = 0; i < GRID_SIZE; i++) {
+            renderPlot(i);
+          }
+        }
+
+        /* ---------- Interactions ---------- */
+        function handlePlotTap(index) {
+          const plot = state.plots[index];
+          const refs = plotElements[index];
+
+          if (plot.status === "empty") {
+            const crop = CROPS[state.selectedSeed];
+            if (state.coins < crop.buyPrice) {
+              sfxError();
+              animateClass(coinCardEl, "coin-shake", 340);
+              showToast("เหรียญไม่พอซื้อ" + crop.name + " (ต้องการ " + crop.buyPrice + " 💰)", "warn");
+              return;
+            }
+
+            state.coins -= crop.buyPrice;
+            plot.cropId = crop.id;
+            plot.status = "needs_water";
+            plot.elapsedMs = 0;
+            plot.thirstTriggered = false;
+
+            sfxPlant();
+            renderPlot(index);
+            renderStats();
+            renderShop();
+            animateClass(refs.btn, "just-planted", 320);
+            saveState(state);
+            showToast("ปลูก" + crop.name + "แล้ว · แตะซ้ำเพื่อรดน้ำ! 💧");
+            return;
+          }
+
+          if (plot.status === "needs_water") {
+            const crop = CROPS[plot.cropId];
+            plot.status = "growing";
+
+            sfxWater();
+            renderPlot(index);
+            animateClass(refs.btn, "just-watered", 320);
+            spawnWaterRipple(refs.btn);
+            saveState(state);
+            showToast(
+              plot.thirstTriggered
+                ? "รดน้ำรอบสองแล้ว · " + crop.name + " ใกล้โตแล้ว!"
+                : "รดน้ำ" + crop.name + "แล้ว · รอเติบโตได้เลย!",
+              "water"
+            );
+            return;
+          }
+
+          if (plot.status === "growing") {
+            const crop = CROPS[plot.cropId];
+            const remainingMs = Math.max(0, crop.growSeconds * 1000 - plot.elapsedMs);
+            animateClass(refs.btn, "just-planted", 260);
+            showToast(crop.name + "กำลังโต เหลืออีก " + formatSeconds(remainingMs));
+            return;
+          }
+
+          if (plot.status === "ready") {
+            const crop = CROPS[plot.cropId];
+            state.coins += crop.sellPrice;
+            state.harvested += 1;
+            state.totalEarned += crop.sellPrice;
+
+            state.plots[index] = createEmptyPlot();
+
+            sfxHarvest();
+            renderPlot(index);
+            renderStats();
+            renderShop();
+            animateClass(coinCardEl, "coin-bump", 280);
+            spawnFloatingPopup(refs.btn, "+" + crop.sellPrice + " 💰");
+            spawnHarvestBurst(refs.btn, crop.emoji);
+            saveState(state);
+            showToast("เก็บเกี่ยว" + crop.name + " ขายได้ +" + crop.sellPrice + " เหรียญ!");
+          }
+        }
+
+        /* ---------- Controls ---------- */
+        soundToggleBtn.addEventListener("click", function () {
+          state.soundEnabled = !state.soundEnabled;
+          if (state.soundEnabled) sfxSelect();
+          saveState(state);
+          renderStats();
+          showToast(state.soundEnabled ? "เปิดเสียงเอฟเฟกต์แล้ว" : "ปิดเสียงเอฟเฟกต์แล้ว");
+        });
+
+        resetOpenBtn.addEventListener("click", function () {
+          confirmBarEl.classList.toggle("open");
+        });
+
+        resetCancelBtn.addEventListener("click", function () {
+          confirmBarEl.classList.remove("open");
+        });
+
+        resetConfirmBtn.addEventListener("click", function () {
+          const keepSound = state.soundEnabled;
+          const fresh = createDefaultState();
+          state.coins = fresh.coins;
+          state.harvested = fresh.harvested;
+          state.totalEarned = fresh.totalEarned;
+          state.selectedSeed = fresh.selectedSeed;
+          state.soundEnabled = keepSound;
+          state.plots = fresh.plots;
+          confirmBarEl.classList.remove("open");
+          saveState(state);
+          renderStats();
+          renderShop();
+          renderAllPlots();
+          showToast("เริ่มฟาร์มใหม่แล้ว! ขอให้สนุกกับการปลูกผัก 🌱");
+        });
+
+        rescueBtn.addEventListener("click", function () {
+          state.coins += 20;
+          sfxHarvest();
+          saveState(state);
+          renderStats();
+          renderShop();
+          animateClass(coinCardEl, "coin-bump", 280);
+          showToast("ได้รับทุนสนับสนุน +20 เหรียญแล้ว! ลุยปลูกผักต่อเลย");
+        });
+
+        /* ---------- Game Loop ---------- */
+        let lastFrameTime = Date.now();
+        window.setInterval(function () {
+          const now = Date.now();
+          const delta = Math.max(0, Math.min(now - lastFrameTime, 2000));
+          lastFrameTime = now;
+
+          const updated = advanceGrowth(state, delta);
+          if (updated) {
+            renderAllPlots();
+            lastSaveCounter += 1;
+            if (lastSaveCounter >= 10) {
+              saveState(state);
+              lastSaveCounter = 0;
+            }
+          }
+        }, TICK_MS);
+
+        window.addEventListener("visibilitychange", function () {
+          if (document.hidden) {
+            saveState(state);
+          } else {
+            const delta = Math.max(0, Date.now() - state.lastSavedAt);
+            if (advanceGrowth(state, delta)) {
+              renderAllPlots();
+            }
+            lastFrameTime = Date.now();
+          }
+        });
+
+        window.addEventListener("beforeunload", function () {
+          saveState(state);
+        });
+
+        /* ---------- Boot ---------- */
+        initGardenDOM();
+        initShopDOM();
+        renderStats();
+        renderShop();
+        renderAllPlots();
+        saveState(state);
+      })();
+    </script>
+  </body>
+</html>
